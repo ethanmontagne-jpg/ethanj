@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>20 Jours Sans Toi 💌</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Caveat:wght@600;700&family=Work+Sans:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap');
+
+  :root {
+    --paper: rgba(251, 242, 228, 0.92);
+    --ink: #3A1E24;
+    --wine: #7A2035;
+    --wine-deep: #5C1729;
+    --rose: #E8A0B0;
+    --gold: #C9A24D;
+    --bg: #F4E4D8;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px 16px;
+    min-height: 100vh;
+    background-color: var(--bg);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    font-family: 'Work Sans', sans-serif;
+    color: var(--ink);
+    display: flex; flex-direction: column; align-items: center;
+    overflow-x: hidden;
+  }
+
+  header { 
+    text-align: center; 
+    max-width: 500px; 
+    margin-bottom: 28px; 
+    background: rgba(251, 242, 228, 0.85);
+    padding: 16px 24px;
+    border-radius: 16px;
+    backdrop-filter: blur(4px);
+  }
+  header .eyebrow { font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--wine-deep); opacity: .8; }
+  header h1 { font-family: 'Fraunces', serif; font-size: clamp(26px, 5vw, 36px); margin: 8px 0 6px; color: var(--wine-deep); }
+  header p { font-size: 14px; color: #6b4a52; margin: 0; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 14px;
+    width: 100%; max-width: 650px;
+  }
+
+  .card {
+    background: var(--paper);
+    border: 2px solid #EADCC2;
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(90,30,40,.12);
+    transition: transform .2s ease, box-shadow .2s ease;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 110px;
+    backdrop-filter: blur(4px);
+  }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(90,30,40,.2); border-color: var(--rose); }
+  .card .day-num { font-family: 'Space Mono', monospace; font-size: 11px; text-transform: uppercase; color: var(--wine); opacity: .7; }
+  .card .emoji { font-size: 28px; margin: 6px 0; }
+  .card .title { font-family: 'Fraunces', serif; font-size: 13px; font-weight: 600; color: var(--wine-deep); }
+  .card .btn-letter-mini {
+    margin-top: 8px;
+    background: none;
+    border: 1px solid var(--rose);
+    color: var(--wine-deep);
+    font-family: 'Work Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: background .2s, color .2s;
+  }
+  .card .btn-letter-mini:hover { background: var(--wine); color: #fff; }
+
+  .card.locked {
+    cursor: default;
+    opacity: 0.75;
+    background: rgba(230, 218, 202, 0.75);
+  }
+  .card.locked:hover {
+    transform: none;
+    box-shadow: 0 4px 12px rgba(90,30,40,.12);
+    border-color: #EADCC2;
+  }
+  .card .lock-emoji { font-size: 24px; opacity: 0.8; }
+  .card .locked-title {
+    font-family: 'Work Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    color: #8a6a72;
+    line-height: 1.5;
+  }
+  .card .countdown {
+    font-family: 'Space Mono', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--wine);
+  }
+
+  footer {
+    margin-top: 32px;
+    text-align: center;
+    font-family: 'Caveat', cursive;
+    font-size: 24px;
+    color: var(--wine-deep);
+    background: rgba(251, 242, 228, 0.85);
+    padding: 8px 20px;
+    border-radius: 20px;
+  }
+
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(60, 20, 30, .6);
+    backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px; opacity: 0; pointer-events: none; transition: opacity .3s ease;
+    z-index: 100;
+  }
+  .modal-overlay.active { opacity: 1; pointer-events: auto; }
+
+  .modal {
+    background: var(--paper);
+    border-radius: 16px;
+    padding: 28px 22px;
+    max-width: 440px; width: 100%;
+    box-shadow: 0 20px 40px rgba(0,0,0,.3);
+    border: 1px solid #EADCC2;
+    text-align: center;
+    position: relative;
+    transform: scale(.9); transition: transform .3s ease;
+    max-height: 90vh; overflow-y: auto;
+  }
+  .modal-overlay.active .modal { transform: scale(1); }
+
+  .modal h2 { font-family: 'Fraunces', serif; color: var(--wine-deep); margin: 0 0 10px; font-size: 22px; }
+  .modal .content { font-family: 'Caveat', cursive; font-size: 22px; line-height: 1.4; color: var(--ink); margin-bottom: 20px; white-space: pre-line; }
+  
+  .btn-action, .btn-close {
+    background: var(--wine); color: #fff; border: none; padding: 10px 22px;
+    border-radius: 99px; font-family: 'Work Sans', sans-serif; font-weight: 600;
+    cursor: pointer; transition: background .2s, transform .1s; margin: 6px 4px; text-decoration: none; display: inline-block;
+  }
+  .btn-action:hover, .btn-close:hover { background: var(--wine-deep); }
+  .btn-action:active { transform: scale(0.95); }
+
+  .progress-bar-bg { background: #e0d0c0; border-radius: 20px; height: 20px; width: 100%; overflow: hidden; margin: 12px 0; }
+  .progress-bar-fill { background: var(--rose); height: 100%; width: 0%; transition: width 0.3s ease; }
+  
+  .scratch-container { position: relative; width: 220px; height: 220px; margin: 0 auto 12px; border-radius: 12px; overflow: hidden; background: #eee; }
+  .scratch-container img { width: 100%; height: 100%; object-fit: cover; position: absolute; top:0; left:0; }
+  .scratch-container canvas { position: absolute; top:0; left:0; cursor: pointer; }
+
+  input[type=range], select { width: 100%; accent-color: var(--wine); margin: 8px 0; }
+  select {
+    padding: 10px; border-radius: 10px; border: 1px solid #EADCC2;
+    background: #FFF; font-family: 'Work Sans', sans-serif; color: var(--wine-deep);
+  }
+
+  .locked-msg { font-family: 'Work Sans', sans-serif; font-size: 13px; color: #a3485e; font-style: italic; margin-top: 8px; }
+  .unlocked-box { background: #f3d0d7; border: 2px dashed var(--wine); border-radius: 12px; padding: 14px; margin-top: 10px; animation: popIn 0.4s ease; }
+  @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  audio { width: 100%; margin-top: 12px; accent-color: var(--wine); }
+
+  .gallery-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .gallery-img-wrapper {
+    width: 100%;
+    max-width: 300px;
+    height: 250px;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    background: #e0d0c0;
+    cursor: pointer;
+  }
+  .gallery-img-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 0.2s ease-in-out;
+  }
+  .gallery-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+  .gallery-counter {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: var(--wine-deep);
+  }
+
+  .keypad-display {
+    background: #2b1b22;
+    color: var(--rose);
+    font-family: 'Space Mono', monospace;
+    font-size: 22px;
+    letter-spacing: 4px;
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    word-break: break-all;
+  }
+  .keypad-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    max-width: 220px;
+    margin: 0 auto;
+  }
+  .keypad-btn {
+    background: #FFF;
+    border: 1px solid var(--rose);
+    color: var(--wine-deep);
+    font-family: 'Space Mono', monospace;
+    font-size: 18px;
+    font-weight: bold;
+    padding: 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.1s ease;
+  }
+  .keypad-btn:active {
+    background: var(--rose);
+    color: #fff;
+  }
+
+  .floating-kiss {
+    position: fixed;
+    font-size: 24px;
+    pointer-events: none;
+    z-index: 1000;
+    animation: floatUp 2.5s ease-out forwards;
+  }
+
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) scale(0.5) rotate(0deg); }
+    50% { opacity: 0.9; transform: translateY(-100px) scale(1.3) rotate(15deg); }
+    100% { opacity: 0; transform: translateY(-220px) scale(1.6) rotate(-15deg); }
+  }
+
+  .quiz-box { background: #FDF9F2; border: 1px solid #EADCC2; border-radius: 12px; padding: 14px; margin-top: 10px; }
+  .quiz-q { font-weight: 600; margin-bottom: 12px; color: var(--wine-deep); }
+  .quiz-options { display: flex; flex-direction: column; gap: 8px; }
+
+  .sky-box { background: #1c1427; border-radius: 12px; padding: 20px; position: relative; min-height: 100px; display: flex; justify-content: space-around; align-items: center; }
+  .star-btn { font-size: 36px; cursor: pointer; transition: transform 0.2s; user-select: none; }
+  .star-btn:hover { transform: scale(1.3); }
+  .star-img-wrapper {
+    width: 100%;
+    max-width: 280px;
+    height: 200px;
+    margin: 12px auto 0;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  .star-img-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .envelope-box { background: #f4d3d9; border: 2px dashed var(--wine); border-radius: 12px; padding: 20px; cursor: pointer; transition: all 0.3s ease; }
+  .envelope-box:hover { background: #ebd0d5; }
+
+  .cinema-ticket {
+    background: #fff8eb; border: 2px dashed var(--wine); border-radius: 12px; padding: 16px; margin-top: 12px; text-align: left;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05); font-family: 'Space Mono', monospace; font-size: 13px; color: var(--wine-deep);
+  }
+
+  .menu-form { text-align: left; background: #fff; padding: 14px; border-radius: 12px; border: 1px solid #eadcc2; margin-top: 10px; }
+  .menu-form label { font-weight: 600; font-size: 12px; color: var(--wine-deep); display: block; margin-top: 6px; }
+
+  .suitcase-item {
+    display: inline-block;
+    background: #FFF;
+    border: 1px solid var(--rose);
+    border-radius: 20px;
+    padding: 8px 14px;
+    margin: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s ease;
+  }
+  .suitcase-item.packed {
+    background: var(--wine);
+    color: #fff;
+    opacity: 0.6;
+    text-decoration: line-through;
+  }
+
+  .letter-section {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px dashed #EADCC2;
+  }
+  .letter-section .letter-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--wine);
+    opacity: .7;
+    margin-bottom: 8px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Compte à rebours spécial</div>
+  <h1>20 Jours Sans Toi 💌</h1>
+  <p>Un petit quelque chose pour chaque jour d'absence.</p>
+</header>
+
+<div class="grid" id="grid"></div>
+
+<footer>
+  De la part de ton BG préféré 😉❤️
+</footer>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h2 id="modalTitle">Jour X</h2>
+    <div class="content" id="modalContent">...</div>
+    <div id="interactiveArea"></div>
+    <div class="letter-section" id="letterSection" style="display:none;">
+      <div class="letter-label">💌 Une petite lettre pour toi</div>
+      <div id="letterArea"></div>
+    </div>
+    <br>
+    <button class="btn-close" id="btnClose">Fermer 💖</button>
+  </div>
+</div>
+
+<script>
+  const photoFondUrl = 'IMG_4125.jpeg'; 
+  const photoSouvenirUrl = 'photoj.jpeg'; 
+  const audioChansonUrl = 'maladie.mp3'; 
+
+  if(photoFondUrl) {
+    document.body.style.backgroundImage = `url('${photoFondUrl}')`;
+  }
+
+  const surprises = [
+    { day: 1, emoji: "🧳", title: "Kit de Survie", type: "suitcase", text: "Clique sur chaque objet pour remplir ta valise de voyage !",
+      letter: "Jour 1 tu me manques déjà. On vient de faire ta valise imaginaire, mais dans la vraie vie j'aimerais surtout te garder avec moi. Bon voyage Jade, je t'attends.Je voulais commencer ce calendrier en te disant une chose simple : tu comptes énormément pour moi. J'espère que ces petites lettres te feront sourire pendant les prochains jours. En tout cas, moi, j'ai déjà hâte de te revoir." },
+
+    { day: 2, emoji: "💋", title: "Bisou Virtuel", type: "kisses", text: " Clique si t'as besoin de bisous",
+      letter: "J'espère que tu vas bien aujourd'hui. Je voulais juste te rappeler de prendre un peu de temps pour toi. Tu fais souvent passer les autres avant toi, alors n'oublie pas que toi aussi, tu mérites qu'on prenne soin de toi.Je pense souvent à toi dans la journée, même pour de toutes petites choses. Ça me fait sourire de me dire qu'on se rapproche un peu plus du moment où on pourra se retrouver ùêùe si nous somme qu'au début." },
+
+    { day: 3, emoji: "📸", title: "Photo Souvenir", type: "scratch", scratchImg: photoSouvenirUrl, text: "Gratte l'écran avec ton doigt ou ta souris pour révéler notre souvenir !",
+      letter: "Tu fais partie de ces personnes qui rendent les journées plus agréables, même sans le vouloir. Un simple message de toi peut me mettre de bonne humeur.J'espère que tout se passe bien pour toi aujourd'hui. Et si jamais ce n'est pas le cas, rappelle-toi que je serai toujours là pour toi.Tu me manques." },
+
+    { day: 4, emoji: "🎵", title: "Note Musique", type: "music", audioUrl: audioChansonUrl, text: "Chanson du jour : Mauvais Djo - Maladie 🎶\npetit souvenir de notre moment à la mer, j'espère que t'as la ref !",
+      letter: "Coucou,Aujourd'hui, je voulais juste te dire merci. Merci d'être toi, avec ta façon de rire, de parler et de voir les choses. Tu n'as pas besoin d'être parfaite pour que je t'apprécie autant.Tu comptes énormément pour moi et j'ai vraiment hâte qu'on se retrouve.PS:notre petite musique du moment, atrappe pas une...MALADIE qu'on se revoit vite" },
+
+    { day: 5, emoji: "🧩", title: "Mini Quiz", type: "quiz", text: "Réponds aux petites questions de notre couple pour tester tes connaissances !",
+      letter: "Je me rends compte que ce sont les moments les plus simples avec toi qui me rendent le plus heureux. Discuter, marcher, regarder une série/film ou ne rien faire... tout devient mieux quand tu es là.Vivement qu'on puisse revivre tous ces moments." },
+
+    { day: 6, emoji: "🎙️", title: "Message Vocal", type: "music", audioUrl: "karaoke.mp3", text: "Clique sur le bouton lecture pour écouter ton audio 🎶",
+      letter: "J'espère que tu souris aujourd'hui.Et si ce n'est pas encore le cas, imagine-moi en train d'essayer de te faire rire avec une blague pas drôle. Au moins, tu lèverais sûrement les yeux au ciel et tu diras que je suis angoissant mais au fond c'est ça qu'on aime!Passe une belle journée, je pense fort à toi." },
+
+    { day: 7, emoji: "🎟️", title: "Bon Cadeau n°1", type: "text", text: "Un petit massage autant de temps que tu veux",
+      letter: "Je suis fier de la personne que tu es. Tu ne te rends peut-être pas toujours compte de tout ce que tu fais ou de tout ce que tu apportes aux autres, mais moi je le vois et je t'en remercie.Ne doute jamais de ta valeur."},
+
+    { 
+      day: 8, 
+      emoji: "😂", 
+      title: "ptits souvenirs", 
+      type: "gallery", 
+      images: [
+        "IMG_3601.jpeg",
+        "IMG_3609.jpeg",
+        "IMG_3708.jpeg",
+        "IMG_3770.JPG",
+        "photo.jpeg"
+      ],
+      text: "Moi qui compte les heures avant ton retour ⏱️\n(Clique sur l'image pour passer à la suivante !)",
+      letter: "Aujourd'hui, je voulais juste te rappeler que tu es plus qu'importante pour moi.Même quand on ne se voit pas, tu occupes souvent mes pensées. Et ça me donne encore plus envie de te retrouver bientôt."},
+
+    { day: 9, emoji: "📊", title: "Baromètre(non, ça mesure pas à quel degré j'ai la barre)", type: "gauge", text: "Déplace le curseur au maximum (100%) pour débloquer le message secret !",
+      letter: "Il y a des personnes qu'on rencontre par hasard et qui changent doucement notre quotidien.Pour moi, tu fais partie de ces personnes-là. Je suis vraiment content que nos chemins se soient croisés, heureusement que tu m'as vu avec cette porte sinon est ce qu'on en serait là aujourd'hui ?" },
+    
+    { 
+      day: 10, 
+      emoji: "🔐", 
+      title: "Enigme du Coffre", 
+      type: "code_lock", 
+      correctCode: "1061614", 
+      text: "Pour ouvrir le coffre, retrouve mes 4 choses préférées au monde...\nTransforme la 1ère lettre de chaque mot en son numéro dans l'alphabet (A=1, B=2... Z=26) et entre les chiffres à la suite !",
+      letter: "On est déjà à la moitié du calendrier.J'espère que ces petites lettres te plaisent. Elles ne remplaceront jamais ma présence, mais si ça peut te faire sourire ou être heureuse quelques minutes chaque jour, alors j'aurai réussi mon objectif."  },
+
+    { day: 11, emoji: "🗺️", title: "Prochain Voyage", type: "dest_clues", text: "Révèle les 3 indices pour découvrir la destination de notre prochain voyage !",
+      letter: "J'espère que tu prends confiance en toi un peu plus chaque jour. Tu es capable de beaucoup plus que tu ne le crois.Et même quand toi tu doutes, moi je continuerai de croire en toi parce que je sais ce que tu vaus et que je t'aime." },
+
+    { day: 12, emoji: "🍕", title: "Menu Retrouvailles", type: "food", text: "Choisis ce qu'on mange pour notre grand retour :",
+      letter: "Je pensais à tous les souvenirs qu'on a déjà créés ensemble.Ça me fait sourire de me dire qu'il y en aura encore plein d'autres à faire avec toi. J'attends juste qu'on soit ensemble pour continuer️." },
+
+    { day: 13, emoji: "🧸", title: "Câlin à distance", type: "hug", text: "Appuie plusieurs fois sur le bouton pour faire le plein de câlins(Je sais ça te manque) !",
+      letter: "Aujourd'hui, je voulais juste te souhaiter une belle journée.Peu importe ce que tu fais, j'espère qu'il y aura au moins un petit moment qui te donnera le sourire.Profite là où tu es, avec Luna, avec ses parents et sois joyeuse t'es en vacances.Tu le mérites." },
+
+    { day: 14, emoji: "🎬", title: "Soirée Film", type: "movie_ticket", text: "Crée et réserve ton ticket de cinéma personnalisé pour notre soirée retrouvailles !",
+      letter: "Tu me manques plus que je ne le dis.Chaque jour qui passe me rapproche un peu plus du moment où je pourrai enfin te revoir, et c'est cette idée qui me fait patienter.Rien que 5 jours c'est compliqué alors imagine 3 semaines; Le temps est long sans toi." },
+
+    { day: 15, emoji: "🍿", title: "Pause Gourmande", type: "snack_builder", text: "Compose ton snack de rêve sur-mesure !",
+      letter: "Merci d'être présente dans ma vie.Tu rends beaucoup de choses plus simples et plus belles sans même t'en rendre compte,imaginer ma vie sans toi m'est maintenant impossible. Et rien que pour ça, je voulais te dire merci." },
+
+    { 
+      day: 16, 
+      emoji: "⭐", 
+      title: "Souvenir Étoilé", 
+      type: "stars", 
+      text: "Clique sur une étoile pour faire apparaître un souvenir en image ! ✨",
+      starPhotos: [
+        { url: "IMG_3713.JPG", text: "Tu es ma plus belle étoile ✨" },
+        { url: "IMG_3720.JPG", text: "Tu me manques tellement ❤️" },
+        { url: "IMG_3758.JPG", text: "Hâte de doro à tes côtés...🌙" }
+      ],
+      letter: "Aujourd'hui, fais-toi confiance.Tu es plus forte que tu ne le penses et je sais que tu arriveras à tout ce que tu entreprends, je sais que tu manques énormément de confinace en toi mais tu devrais pas car tu es une personne excellente et très méritante.Je suis de tout cœur avec toi."
+    },
+
+    { day: 17, emoji: "💌", title: "Mots Doux", type: "text", text: "Un petit message tout doux rien que pour toi aujourd'hui.",
+      letter: "Je me demande parfois si tu réalises à quel point tu comptes pour moi.En tout cas, moi je sais une chose : je suis vraiment heureux de t'avoir dans ma vie même si je ne te le fais pas vraiment paraitre, je t'aime comme personne d'autre." },
+
+    { day: 18, emoji: "🎟️", title: "Bon Cadeau n°2", type: "chef_menu", text: "Formulaire de commande spéciale : Choisis le menu que ton BG va te cuisiner à ton retour !",
+      letter: "J'espère que cette petite lettre t'aura apporté un sourire.Même si je ne suis pas à côté de toi, sache que je pense à toi et que j'ai hâte qu'on partage de nouveaux moments ensemble, allez rentre c'est long." },
+
+    { day: 19, emoji: "⏳", title: "Dernière Ligne Droite", type: "text", text: "Plus que 24 heures ! C'est le moment de préparer tes plus grands câlins.",
+      letter: "On arrive presque à la fin de ce calendrier.J'espère que ces quelques mots t'auront accompagnée pendant ces derniers jours. En tout cas, les écrire m'a fait penser encore plus à toi et m'a fait réaliser à quel point je voulais faire les choses avec toi.À mes yeux tu es unique." },
+
+    { day: 20, emoji: "🎉", title: "Jour J - Le Retour", type: "text", text: "FIN DU COMPTE À REBOURS ! Prépare-toi, j'arrive te chercher ✈️❤️",
+      letter: "Si tu lis cette lettre, c'est que tu es arrivée à la fin de ce petit calendrier. J'espère sincèrement que ces quelques mots t'auront fait sourire, même un peu. Ce n'étaient que des lettres, mais chacune d'elles avait un seul but : te rappeler que je pense à toi, même quand je ne suis pas à côté de toi.Je ne suis pas toujours très doué pour exprimer tout ce que je ressens, alors j'ai préféré l'écrire. C'est parfois plus simple de mettre les choses sur le papier. Je voulais que tu saches à quel point tu comptes pour moi et à quel point je suis heureux de t'avoir dans ma vie.Depuis qu'on se connaît, tu as pris une place importante dans mon quotidien. Il y a plein de petites choses qui me font penser à toi : une musique, une blague, un endroit, ou simplement un moment où je me demande ce que tu es en train de faire. Tu es devenue une personne que j'ai envie de voir heureuse, de soutenir quand ça ne va pas et avec qui j'ai envie de partager encore plein de souvenirs.Ces derniers jours m'ont aussi rappelé une chose : j'ai vraiment hâte de te retrouver. Peu importe ce qu'on fera, que ce soit sortir, rester à discuter pendant des heures ou simplement profiter du moment, ce sera toujours mieux parce que ce sera avec toi.Je veux aussi te remercier. Merci d'être la personne que tu es, avec tes qualités, tes défauts, ton caractère et ta façon de voir les choses. Ne change pas pour faire plaisir aux autres. C'est justement cette personne-là que j'apprécie énormément.J'espère que ce calendrier t'aura accompagné pendant ces vingt jours et qu'il te laissera un bon souvenir. Ce n'était qu'une petite idée, mais elle venait du cœur. Et si, à un moment, une de ces lettres t'a redonné le sourire ou t'a fait te sentir un peu moins seule, alors ça valait largement le temps que j'ai passé à les écrire.En attendant qu'on se retrouve, prends soin de toi, continue d'avancer comme tu le fais et n'oublie jamais que tu peux compter sur moi. Je serai toujours là si tu as besoin de parler, de rire ou simplement d'avoir quelqu'un à tes côtés. Je t'aime et c'est avec toi que je veux faire les choses, je veux qu'on finisse ensemble." }
+  ];
+
+  const quizQuestions = [
+    {
+      q: "Qui de nous deux manque le plus à l'autre en ce moment ?",
+      options: [
+        { text: "Toi !", isCorrect: true, msg: "Exactement ! Tu me manques tellement ❤️" },
+        { text: "Moi !", isCorrect: true, msg: "Égalité parfaite, on se manque trop tous les deux 💖" }
+      ]
+    },
+    {
+      q: "nos activités préférées ensemble ?",
+      options: [
+        { text: "Doro et manger", isCorrect: true, msg: "la réponse était évidente" },
+        { text: "jouer aux cartes", isCorrect: true, msg: "Sympa aussi, mais avoue que Doro et manger c'est au-dessus ! 😜❤️" }
+      ]
+    },
+    {
+      q: "qui de nous deux est le plus drole ?",
+      options: [
+        { text: "moi", isCorrect: true, msg: "Pas de doute là-dessus ! 🤣❤️" },
+        { text: "moi", isCorrect: true, msg: "Haha, de toute façon le choix était vite fait ! 😉❤️" }
+      ]
+    }
+  ];
+
+  const grid = document.getElementById('grid');
+  const modalOverlay = document.getElementById('modalOverlay');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalContent = document.getElementById('modalContent');
+  const interactiveArea = document.getElementById('interactiveArea');
+  const letterSection = document.getElementById('letterSection');
+  const letterArea = document.getElementById('letterArea');
+  const btnClose = document.getElementById('btnClose');
+
+  // ---------- Verrouillage 24h entre chaque jour ----------
+  const STORAGE_KEY = 'calendrier20j_openedDays';
+  const UNLOCK_DELAY_MS = 24 * 60 * 60 * 1000; // 24 heures
+
+  function getOpenedDays() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function markDayOpened(day) {
+    const opened = getOpenedDays();
+    if (!opened[day]) {
+      opened[day] = Date.now();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(opened));
+    }
+  }
+
+  function getDayStatus(day) {
+    if (day === 1) {
+      return { unlocked: true };
+    }
+    const opened = getOpenedDays();
+    const prevOpenedAt = opened[day - 1];
+    if (!prevOpenedAt) {
+      return { unlocked: false, waitingForPrevious: true };
+    }
+    const remaining = UNLOCK_DELAY_MS - (Date.now() - prevOpenedAt);
+    if (remaining <= 0) {
+      return { unlocked: true };
+    }
+    return { unlocked: false, waitingForPrevious: false, remainingMs: remaining };
+  }
+
+  function formatCountdown(ms) {
+    if (ms <= 0) return "00:00:00";
+    const totalSeconds = Math.floor(ms / 1000);
+    const h = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+    const m = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+    const s = String(totalSeconds % 60).padStart(2, '0');
+    return `${h}:${m}:${s}`;
+  }
+
+  function handleOpen(s, options) {
+    markDayOpened(s.day);
+    openModal(s, options);
+    buildCards();
+  }
+
+  function buildCards() {
+    grid.innerHTML = '';
+    surprises.forEach(s => {
+      const status = getDayStatus(s.day);
+      const card = document.createElement('div');
+
+      if (status.unlocked) {
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="day-num">Jour ${s.day}</div>
+          <div class="emoji">${s.emoji}</div>
+          <div class="title">${s.title}</div>
+          <button type="button" class="btn-letter-mini">💌 Lire la lettre</button>
+        `;
+        card.addEventListener('click', () => handleOpen(s));
+        const letterBtn = card.querySelector('.btn-letter-mini');
+        letterBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          handleOpen(s, { letterOnly: true });
+        });
+      } else {
+        card.className = 'card locked';
+        const lockMsg = status.waitingForPrevious
+          ? `Ouvre d'abord<br>le jour ${s.day - 1}`
+          : `Disponible dans<br><span class="countdown">${formatCountdown(status.remainingMs)}</span>`;
+        card.innerHTML = `
+          <div class="day-num">Jour ${s.day}</div>
+          <div class="emoji lock-emoji">🔒</div>
+          <div class="title locked-title">${lockMsg}</div>
+        `;
+      }
+
+      grid.appendChild(card);
+    });
+  }
+
+  buildCards();
+  setInterval(buildCards, 1000);
+  // ---------- Fin verrouillage 24h ----------
+
+  function triggerKissAnimation() {
+    const emojis = ['💋', '💖', '😘', '❤️', '💕', '✨', '🧸', '🍿', '🧳'];
+    for (let i = 0; i < 30; i++) {
+      setTimeout(() => {
+        const kiss = document.createElement('div');
+        kiss.className = 'floating-kiss';
+        kiss.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        kiss.style.left = Math.random() * 90 + 5 + 'vw';
+        kiss.style.top = Math.random() * 20 + 70 + 'vh';
+        kiss.style.fontSize = Math.random() * 20 + 20 + 'px';
+        document.body.appendChild(kiss);
+
+        setTimeout(() => kiss.remove(), 2500);
+      }, i * 60);
+    }
+  }
+
+  function renderLetterSection(s, forceOpen) {
+    if (!s.letter) {
+      letterSection.style.display = 'none';
+      letterArea.innerHTML = '';
+      return;
+    }
+    letterSection.style.display = 'block';
+
+    const showLetter = () => {
+      letterArea.innerHTML = `
+        <div class="unlocked-box">
+          <span style="font-family:'Caveat'; font-size:24px; color:var(--wine-deep);">
+            ${s.letter}
+          </span>
+        </div>
+      `;
+    };
+
+    if (forceOpen) {
+      showLetter();
+      return;
+    }
+
+    letterArea.innerHTML = `
+      <div class="envelope-box" id="envBoxDay">
+        ✉️ Cliquer pour ouvrir la lettre
+      </div>
+    `;
+    document.getElementById('envBoxDay').onclick = () => {
+      triggerKissAnimation();
+      showLetter();
+    };
+  }
+
+  function openModal(s, options) {
+    options = options || {};
+    modalTitle.textContent = `Jour ${s.day} — ${s.title} ${s.emoji}`;
+    modalContent.textContent = s.text;
+    interactiveArea.innerHTML = '';
+
+    if(s.type === 'suitcase') {
+      const items = [
+        { name: "Mon cœur ❤️(pour l'amour)", id: 1 },
+        { name: "Mon parfum 🌸(pour penser à moi)", id: 2 },
+        { name: "Mes bras pour les câlins 🧸", id: 3 },
+        { name: "Mon paff(je sais qu'il va te manquer)😊", id: 4 }
+      ];
+      let packedCount = 0;
+
+      interactiveArea.innerHTML = `
+        <div style="margin-bottom:12px;" id="suitcaseItems">
+          ${items.map(item => `<div class="suitcase-item" data-id="${item.id}">${item.name}</div>`).join('')}
+        </div>
+        <div id="suitcaseRes"></div>
+      `;
+
+      document.querySelectorAll('.suitcase-item').forEach(el => {
+        el.onclick = () => {
+          if(!el.classList.contains('packed')) {
+            el.classList.add('packed');
+            packedCount++;
+            if(packedCount === items.length) {
+              triggerKissAnimation();
+              document.getElementById('suitcaseRes').innerHTML = `
+                <div class="unlocked-box">
+                  <span style="font-family:'Caveat'; font-size:24px; color:var(--wine-deep);">
+                    Valise prête ! Tout est emballé, bon voyage et fais pas de la merde!
+                  </span>
+                </div>
+              `;
+            }
+          }
+        };
+      });
+    }
+
+    else if(s.type === 'gallery') {
+      let currentIdx = 0;
+      const images = s.images || [];
+
+      interactiveArea.innerHTML = `
+        <div class="gallery-box">
+          <div class="gallery-img-wrapper" id="imgWrapper">
+            <img src="${images[0]}" id="galleryImg" alt="Photo défilante">
+          </div>
+          <div class="gallery-controls">
+            <button class="btn-action" id="btnPrevImg">◀ Precedent</button>
+            <span class="gallery-counter" id="imgCounter">1 / ${images.length}</span>
+            <button class="btn-action" id="btnNextImg">Suivant ▶</button>
+          </div>
+        </div>
+      `;
+
+      const imgEl = document.getElementById('galleryImg');
+      const counterEl = document.getElementById('imgCounter');
+      const imgWrapper = document.getElementById('imgWrapper');
+
+      function updateGallery() {
+        imgEl.style.opacity = 0;
+        setTimeout(() => {
+          imgEl.src = images[currentIdx];
+          imgEl.style.opacity = 1;
+          counterEl.textContent = `${currentIdx + 1} / ${images.length}`;
+        }, 150);
+      }
+
+      function nextPhoto() {
+        currentIdx = (currentIdx + 1) % images.length;
+        updateGallery();
+      }
+
+      function prevPhoto() {
+        currentIdx = (currentIdx - 1 + images.length) % images.length;
+        updateGallery();
+      }
+
+      document.getElementById('btnNextImg').onclick = nextPhoto;
+      document.getElementById('btnPrevImg').onclick = prevPhoto;
+      imgWrapper.onclick = nextPhoto;
+    }
+
+    else if(s.type === 'code_lock') {
+      let enteredCode = "";
+      const targetCode = s.correctCode || "1061614";
+
+      interactiveArea.innerHTML = `
+        <div class="keypad-display" id="keypadDisp">______</div>
+        <div class="keypad-grid">
+          <button class="keypad-btn" onclick="pressKey('1')">1</button>
+          <button class="keypad-btn" onclick="pressKey('2')">2</button>
+          <button class="keypad-btn" onclick="pressKey('3')">3</button>
+          <button class="keypad-btn" onclick="pressKey('4')">4</button>
+          <button class="keypad-btn" onclick="pressKey('5')">5</button>
+          <button class="keypad-btn" onclick="pressKey('6')">6</button>
+          <button class="keypad-btn" onclick="pressKey('7')">7</button>
+          <button class="keypad-btn" onclick="pressKey('8')">8</button>
+          <button class="keypad-btn" onclick="pressKey('9')">9</button>
+          <button class="keypad-btn" onclick="pressKey('C')" style="color:#a3485e;">C</button>
+          <button class="keypad-btn" onclick="pressKey('0')">0</button>
+          <button class="keypad-btn" onclick="pressKey('OK')" style="color:var(--wine);">OK</button>
+        </div>
+        <div id="lockRes"></div>
+      `;
+
+      window.pressKey = (val) => {
+        const disp = document.getElementById('keypadDisp');
+        const res = document.getElementById('lockRes');
+
+        if(val === 'C') {
+          enteredCode = "";
+          disp.textContent = "______";
+          res.innerHTML = "";
+        } else if(val === 'OK') {
+          if(enteredCode === targetCode) {
+            triggerKissAnimation();
+            res.innerHTML = `
+              <div class="unlocked-box">
+                <span style="font-family:'Caveat'; font-size:24px; color:var(--wine-deep);">
+                  🔓 BRAVO TU AS TROUVÉ !<br><br>
+                  "Je t'aime comme personne !" ❤️
+                </span>
+              </div>
+            `;
+          } else {
+            disp.textContent = "ERR!";
+            setTimeout(() => {
+              enteredCode = "";
+              disp.textContent = "______";
+            }, 800);
+          }
+        } else {
+          if(enteredCode.length < 10) {
+            enteredCode += val;
+            disp.textContent = enteredCode;
+          }
+        }
+      };
+    }
+
+    else if(s.type === 'dest_clues') {
+      const clues = [
+        { title: "Indice 1 ☀️", detail: "Du soleil, de la sangria et des tapas savoureuses..." },
+        { title: "Indice 2 💃", detail: "La musique, le flamenco et l'ambiance calienté..." },
+        { title: "Indice 3 🏖️", detail: "Des magnifiques plages, Olé !" }
+      ];
+      let revealed = 0;
+
+      interactiveArea.innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:8px;" id="cluesContainer">
+          ${clues.map((c, i) => `
+            <button class="btn-action" style="margin:2px;" id="clueBtn${i}">${c.title}</button>
+          `).join('')}
+        </div>
+        <div id="cluesRes"></div>
+      `;
+
+      clues.forEach((c, i) => {
+        document.getElementById(`clueBtn${i}`).onclick = (e) => {
+          e.target.disabled = true;
+          e.target.style.opacity = '0.6';
+          e.target.textContent = `${c.title} : ${c.detail}`;
+          revealed++;
+          if(revealed === clues.length) {
+            triggerKissAnimation();
+            document.getElementById('cluesRes').innerHTML = `
+              <div class="unlocked-box">
+                <span style="font-family:'Caveat'; font-size:26px; color:var(--wine-deep);">
+                  🇪🇸 Destination finale : L'ESPAGNE ! 🇪🇸<br>
+                  Let's go la playa
+                </span>
+              </div>
+            `;
+          }
+        };
+      });
+    }
+
+    else if(s.type === 'stars') {
+      const photos = s.starPhotos || [
+        { url: "IMG_3601.jpeg", text: "Tu es ma plus belle étoile ✨" },
+        { url: "IMG_3609.jpeg", text: "Tu me manques plus que tout ❤️" },
+        { url: "IMG_3708.jpeg", text: "Hâte de doro à tes côtés 🌙" }
+      ];
+
+      interactiveArea.innerHTML = `
+        <div class="sky-box">
+          <span class="star-btn" onclick="showStarPhoto(0)">⭐</span>
+          <span class="star-btn" onclick="showStarPhoto(1)">🌟</span>
+          <span class="star-btn" onclick="showStarPhoto(2)">✨</span>
+        </div>
+        <div id="starRes"></div>
+      `;
+
+      window.showStarPhoto = (idx) => {
+        const item = photos[idx];
+        document.getElementById('starRes').innerHTML = `
+          <div class="unlocked-box">
+            <div class="star-img-wrapper">
+              <img src="${item.url}" alt="Souvenir étoilé">
+            </div>
+            <div style="font-family:'Caveat'; font-size:24px; color:var(--wine-deep); margin-top:8px;">
+              ${item.text}
+            </div>
+          </div>
+        `;
+      };
+    }
+
+    else if(s.type === 'music') {
+      const src = s.audioUrl || audioChansonUrl;
+      interactiveArea.innerHTML = `
+        <audio controls preload="auto" id="audioPlayer">
+          <source src="${src}" type="audio/mpeg">
+          Ton navigateur ne supporte pas le lecteur audio.
+        </audio>
+      `;
+    }
+    else if(s.type === 'kisses') {
+      let percent = 0;
+      interactiveArea.innerHTML = `
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="kFill"></div></div>
+        <button class="btn-action" id="btnKiss">Envoyer un bisou 😘</button>
+        <div id="kissMsg" style="margin-top: 10px;"></div>
+      `;
+      document.getElementById('btnKiss').onclick = (e) => {
+        if (percent < 100) {
+          percent = Math.min(100, percent + 20);
+          document.getElementById('kFill').style.width = percent + '%';
+          
+          const miniKiss = document.createElement('div');
+          miniKiss.className = 'floating-kiss';
+          miniKiss.textContent = '💋';
+          miniKiss.style.left = e.clientX + 'px';
+          miniKiss.style.top = e.clientY + 'px';
+          document.body.appendChild(miniKiss);
+          setTimeout(() => miniKiss.remove(), 2500);
+
+          if(percent === 100) {
+            triggerKissAnimation();
+            document.getElementById('kissMsg').innerHTML = `
+              <div class="unlocked-box">
+                <span style="font-family:'Caveat'; font-size:26px; color:var(--wine-deep);">
+                  Jauge remplie à 100% ! Tkt t'auras ça quand je rentre.
+                </span>
+              </div>
+            `;
+          }
+        }
+      };
+    } 
+    else if(s.type === 'scratch') {
+      interactiveArea.innerHTML = `
+        <div class="scratch-container">
+          <img src="${s.scratchImg || photoSouvenirUrl}" alt="Souvenir">
+          <canvas id="scratchCanvas" width="220" height="220"></canvas>
+        </div>
+      `;
+      initScratch('scratchCanvas', '#C9A24D', 'Gratte ici 🪙');
+    }
+    else if(s.type === 'quiz') {
+      let currentQ = 0;
+      
+      function renderQuizStep() {
+        if(currentQ < quizQuestions.length) {
+          const item = quizQuestions[currentQ];
+          interactiveArea.innerHTML = `
+            <div class="quiz-box">
+              <div class="quiz-q">Question ${currentQ + 1}/${quizQuestions.length} :<br>${item.q}</div>
+              <div class="quiz-options">
+                ${item.options.map((opt, idx) => `
+                  <button class="btn-action" onclick="answerQuiz(${idx})">${opt.text}</button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        } else {
+          triggerKissAnimation();
+          interactiveArea.innerHTML = `
+            <div class="unlocked-box">
+              <span style="font-family:'Caveat'; font-size:26px; color:var(--wine-deep);">
+                Super tu as réussi à 100% (on doro quand je rentre) ❤️
+              </span>
+            </div>
+          `;
+        }
+      }
+
+      window.answerQuiz = (idx) => {
+        const item = quizQuestions[currentQ];
+        const opt = item.options[idx];
+        alert(opt.msg);
+        currentQ++;
+        renderQuizStep();
+      };
+
+      renderQuizStep();
+    }
+    else if(s.type === 'gauge') {
+      interactiveArea.innerHTML = `
+        <input type="range" id="rangeInput" min="0" max="100" value="0">
+        <div id="gaugeLabel" class="locked-msg">🔒 Jauge à 0% — Glisse le curseur jusqu'à 100% !</div>
+        <div id="secretMsg"></div>
+      `;
+      setTimeout(() => {
+        const input = document.getElementById('rangeInput');
+        const label = document.getElementById('gaugeLabel');
+        const secret = document.getElementById('secretMsg');
+
+        input.oninput = (e) => {
+          const val = parseInt(e.target.value);
+          if(val < 100) {
+            label.className = "locked-msg";
+            label.textContent = `🔒 Jauge à ${val}% — Insuffisant ! Pousse le curseur à 100% 🔒`;
+            secret.innerHTML = "";
+          } else {
+            label.className = "locked-msg";
+            label.style.color = "var(--wine-deep)";
+            label.textContent = `✅ 100% Atteint !`;
+            secret.innerHTML = `
+              <div class="unlocked-box">
+                <span style="font-family:'Caveat'; font-size:26px; color:var(--wine-deep);">
+                  Je crois que tu me manques trop stp rentres bientôt et peut être qu'on mangera suchi 🍣❤️
+                </span>
+              </div>
+            `;
+          }
+        };
+      }, 50);
+    }
+    else if(s.type === 'food') {
+      interactiveArea.innerHTML = `
+        <button class="btn-action" onclick="alert('Noté ! Soirée Tacos commandée 🌮')"> Tacos🌮 </button>
+        <button class="btn-action" onclick="alert('Noté ! Soirée Sushi retenue 🍔')"> Mcdo 🍔</button>
+        <button class="btn-action" onclick="alert('Noté ! Resto romantique réservé 🍷')">Resto 🍷</button>
+      `;
+    }
+    else if(s.type === 'hug') {
+      let hugCount = 0;
+      interactiveArea.innerHTML = `
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="hugFill"></div></div>
+        <button class="btn-action" id="btnHug">Serrer fort 🧸🤗</button>
+        <div id="hugRes"></div>
+      `;
+      document.getElementById('btnHug').onclick = () => {
+        hugCount += 25;
+        document.getElementById('hugFill').style.width = Math.min(100, hugCount) + '%';
+        if(hugCount >= 100) {
+          triggerKissAnimation();
+          document.getElementById('hugRes').innerHTML = `
+            <div class="unlocked-box">
+              <span style="font-family:'Caveat'; font-size:24px; color:var(--wine-deep);">
+                Quand je rentre on se lache plus🧸
+              </span>
+            </div>
+          `;
+        }
+      };
+    }
+    else if(s.type === 'movie_ticket') {
+      interactiveArea.innerHTML = `
+        <div class="menu-form">
+          <label>Ambiance désirée :</label>
+          <select id="movieAmb">
+            <option>Sous la grande couette 🛏️</option>
+            <option>Fort en coussins dans le salon ⛺</option>
+            <option>Soirée popcorn & bougies 🕯️</option>
+          </select>
+          <label>Genre du film :</label>
+          <select id="movieGenre">
+            <option>Film d'horreur (pour se serrer très fort) 👻</option>
+            <option>Comédie (pour rigoler ensemble) 😂</option>
+            <option>Dessin animé cocooning 🍿</option>
+          </select>
+          <label>Snack obligatoire :</label>
+          <select id="movieSnack">
+            <option>Popcorn 🍿</option>
+            <option>Bonbons 🍬</option>
+            <option>Chips & Boisson fraîche 🥤
+			<option>Mon paff 🔞</option>
+          </select>
+          <button class="btn-action" id="btnGenTicket" style="margin-top:14px; width:100%;">Imprimer notre Ticket 🎟️</button>
+        </div>
+        <div id="ticketRes"></div>
+      `;
+
+      document.getElementById('btnGenTicket').onclick = () => {
+        const amb = document.getElementById('movieAmb').value;
+        const genre = document.getElementById('movieGenre').value;
+        const snack = document.getElementById('movieSnack').value;
+        triggerKissAnimation();
+        document.getElementById('ticketRes').innerHTML = `
+          <div class="cinema-ticket">
+            <div style="text-align:center; font-weight:bold; font-size:15px; border-bottom:1px dashed #7A2035; padding-bottom:6px; margin-bottom:8px;">
+              🎬 CINÉMA PRIVÉ DES RETROUVAILLES 🎬
+            </div>
+            <div><strong>ADMIS :</strong> Toi & Ton BG ❤️</div>
+            <div><strong>LIEU :</strong> ${amb}</div>
+            <div><strong>FILM :</strong> ${genre}</div>
+            <div><strong>MENU :</strong> ${snack}</div>
+            <div style="margin-top:8px; font-style:italic; font-size:11px; text-align:center;">
+              * Valable dès ton retour pour une soirée 100% câlins *
+            </div>
+          </div>
+        `;
+      };
+    }
+    else if(s.type === 'snack_builder') {
+      interactiveArea.innerHTML = `
+        <div class="menu-form">
+          <label>1. Choisis ta base :</label>
+          <select id="snackBase">
+            <option>Crêpe 🥞</option>
+            <option>Gaufre 🧇</option>
+            <option>Coupe de glace 🍨</option>
+          </select>
+          <label>2. Choisis ton nappage :</label>
+          <select id="snackTop">
+            <option>Nutella 🍫</option>
+            <option>Caramel beurre salé 🍯</option>
+            <option>Confiture de fraise 🍓</option>
+          </select>
+          <label>3. Ajoute un extra :</label>
+          <select id="snackExtra">
+            <option>Chantilly 🍦</option>
+            <option>M&Ms & Éclats de noisettes 🍬</option>
+            <option>Banane & Fraises fraîches 🍌</option>
+            <option> La sauce du chef 💦</option>
+		 </select>
+          <button class="btn-action" id="btnBuildSnack" style="margin-top:14px; width:100%;">Préparer ma commande 👩‍🍳</button>
+        </div>
+        <div id="snackBuildRes"></div>
+      `;
+
+      document.getElementById('btnBuildSnack').onclick = () => {
+        const b = document.getElementById('snackBase').value;
+        const t = document.getElementById('snackTop').value;
+        const e = document.getElementById('snackExtra').value;
+        triggerKissAnimation();
+        document.getElementById('snackBuildRes').innerHTML = `
+          <div class="unlocked-box">
+            <span style="font-family:'Caveat'; font-size:24px; color:var(--wine-deep);">
+              ✨ <strong>Commande validée !</strong><br>
+              Une délicieuse <u>${b}</u> nappée de <u>${t}</u> avec <u>${e}</u> préparée pour toi même si parfois tu clc ! Bon appétit mon s️😋
+            </span>
+          </div>
+        `;
+      };
+    }
+    else if(s.type === 'chef_menu') {
+      interactiveArea.innerHTML = `
+        <div class="menu-form">
+          <div style="text-align:center; font-family:'Fraunces'; font-weight:bold; color:var(--wine-deep); margin-bottom:8px;">
+            👨‍🍳 Resto du BG — Bon Cadeau Repas
+          </div>
+          <label>Entrée :</label>
+          <select id="menuEntree">
+            <option>salade tomates ognions fromage 🧀</option>
+            <option>Burrata & Tomates 🍅</option>
+            <option>Petite salade composé healthy t'as capté 🥗</option>
+          </select>
+          <label>Plat Principal :</label>
+          <select id="menuPlat">
+            <option>Pâtes Carbo maison du Chef et sauce du Chef 🍝</option>
+            <option>Burger & frites 🍔🍟</option>
+            <option>Plat mystère sur-mesure(moi) 🎁</option>
+          </select>
+          <label>Dessert :</label>
+          <select id="menuDessert">
+            <option>Fondant au chocolat 🍫</option>
+            <option>Tiramisu spécial du Chef(tkt je sais en faire) ☕</option>
+            <option>Du pain sec...🍞</option>
+		 </select>
+          <button class="btn-action" id="btnOrderChef" style="margin-top:14px; width:100%;">Envoyer la commande au chef 👨‍🍳❤️</button>
+        </div>
+        <div id="chefOrderRes"></div>
+      `;
+
+      document.getElementById('btnOrderChef').onclick = () => {
+        const en = document.getElementById('menuEntree').value;
+        const pl = document.getElementById('menuPlat').value;
+        const de = document.getElementById('menuDessert').value;
+        triggerKissAnimation();
+        document.getElementById('chefOrderRes').innerHTML = `
+          <div class="cinema-ticket" style="background:#fff;">
+            <div style="text-align:center; font-weight:bold; border-bottom:1px dashed #7A2035; padding-bottom:6px; margin-bottom:8px;">
+              📋 BON DE COMMANDE n°2 CONFIRMÉ 📋
+            </div>
+            <div><strong>ENTRÉE :</strong> ${en}</div>
+            <div><strong>PLAT :</strong> ${pl}</div>
+            <div><strong>DESSERT :</strong> ${de}</div>
+            <div><strong>CHEF :</strong> Ton BG préféré 👨‍🍳</div>
+            <div style="margin-top:8px; font-style:italic; font-size:11px; text-align:center; color:var(--wine);">
+              Commande bien reçue ! Garde de la place pour mon paff.
+            </div>
+          </div>
+        `;
+      };
+    }
+
+    renderLetterSection(s, options.letterOnly);
+
+    modalOverlay.classList.add('active');
+  }
+
+  function initScratch(canvasId, coverColor, textLabel) {
+    setTimeout(() => {
+      const canvas = document.getElementById(canvasId);
+      if(!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = coverColor || '#C9A24D';
+      ctx.fillRect(0, 0, 220, 220);
+      ctx.fillStyle = '#5C1729';
+      ctx.font = '16px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(textLabel || 'Gratte ici 🪙', 110, 115);
+
+      let isDrawing = false;
+      function scratch(e) {
+        if(!isDrawing) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = (e.clientX || e.touches[0].clientX) - rect.left;
+        const y = (e.clientY || e.touches[0].clientY) - rect.top;
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        ctx.arc(x, y, 18, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      canvas.addEventListener('mousedown', () => isDrawing = true);
+      canvas.addEventListener('mouseup', () => isDrawing = false);
+      canvas.addEventListener('mousemove', scratch);
+      canvas.addEventListener('touchstart', () => isDrawing = true);
+      canvas.addEventListener('touchend', () => isDrawing = false);
+      canvas.addEventListener('touchmove', scratch);
+    }, 50);
+  }
+
+  function stopAudio() {
+    const audio = document.getElementById('audioPlayer');
+    if(audio) {
+      audio.pause();
+      audio.currentTime = 0;
+    }
+  }
+
+  btnClose.addEventListener('click', () => {
+    modalOverlay.classList.remove('active');
+    stopAudio();
+  });
+
+  modalOverlay.addEventListener('click', (e) => {
+    if(e.target === modalOverlay) {
+      modalOverlay.classList.remove('active');
+      stopAudio();
+    }
+  });
+</script>
+
+</body>
+</html>
